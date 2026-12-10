@@ -228,6 +228,9 @@
     html[data-theme="dark"]{--cream:#191c18;--ink:#eeeae1;--muted:#aaa99e;--line:#343a32;--panel:#242922;--sage:#91a77e;--sage-dark:#a8bd96;--sage-pale:#2a3428;}
     html[data-theme="dark"] body,html[data-theme="dark"] #app,html[data-theme="dark"] #header,html[data-theme="dark"] #tag-row,html[data-theme="dark"] #sort-row{background:var(--cream)!important;color:var(--ink)!important;}
     html[data-theme="dark"] #header-title,html[data-theme="dark"] .recipe-name,html[data-theme="dark"] .settings-row,html[data-theme="dark"] .sheet-title,html[data-theme="dark"] .ing-heading,html[data-theme="dark"] .ing-item,html[data-theme="dark"] .steps-list,html[data-theme="dark"] .cat-mgr-name,html[data-theme="dark"] .ai-ing-name{color:var(--ink)!important;}
+    html[data-theme="dark"] #search-input{background:#2a3028!important;color:#f1eee6!important;border-color:#424b3d!important;caret-color:#f1eee6;}
+    html[data-theme="dark"] #search-input::placeholder{color:#aeb5a5!important;}
+    @media(prefers-color-scheme:dark){html[data-theme="system"] #search-input{background:#2a3028!important;color:#f1eee6!important;border-color:#424b3d!important;caret-color:#f1eee6;}html[data-theme="system"] #search-input::placeholder{color:#aeb5a5!important;}}
     html[data-theme="dark"] .hbtn,html[data-theme="dark"] .nav-item{color:var(--muted)!important;}
     html[data-theme="dark"] .nav-item.active{color:var(--sage)!important;}
     html[data-theme="dark"] #bottom-nav{background:rgba(29,33,28,.97);border-color:var(--line);}
@@ -581,7 +584,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.8";
+const APP_VERSION = "2026.1.9";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
