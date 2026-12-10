@@ -581,7 +581,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.6";
+const APP_VERSION = "2026.1.7";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
@@ -1331,7 +1331,7 @@ document.getElementById("export-btn").onclick=async()=>{
 };
 document.getElementById("import-btn").onclick=()=>document.getElementById("import-file").click();
 function normalizeRecipeText(value) {
-  return String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g," ").trim();
+  return String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/\s+/g," ").trim();
 }
 function recipeDuplicateKey(recipe) {
   const cleanLines = value => (Array.isArray(value)?value:[]).map(normalizeRecipeText).filter(Boolean);
