@@ -244,7 +244,7 @@
     html[data-theme="dark"] .btn-danger{border-color:var(--sage)!important;color:var(--sage)!important;}
     html[data-theme="dark"] .detail-actions .btn-action{border-color:var(--sage)!important;}
     html[data-theme="dark"] #detail-body h2{color:#f4f1e9!important;}
-    html[data-theme="dark"] .preview-box,html[data-theme="dark"] .tag-pill-existing{background:var(--sage-pale)!important;color:var(--ink)!important;}
+    html[data-theme="dark"] .preview-box{background:#3a4635!important;border-color:#4b5945!important;}html[data-theme="dark"] .preview-box .preview-label{color:#b8cba8!important;}html[data-theme="dark"] .preview-box .preview-text,html[data-theme="dark"] .preview-box .preview-heading{color:#f1eee6!important;}html[data-theme="dark"] .preview-box .preview-bullet{color:#d99a72!important;}html[data-theme="dark"] .tag-pill-existing{background:var(--sage-pale)!important;color:var(--ink)!important;}@media(prefers-color-scheme:dark){html[data-theme="system"] .preview-box{background:#3a4635!important;border-color:#4b5945!important;}html[data-theme="system"] .preview-box .preview-label{color:#b8cba8!important;}html[data-theme="system"] .preview-box .preview-text,html[data-theme="system"] .preview-box .preview-heading{color:#f1eee6!important;}html[data-theme="system"] .preview-box .preview-bullet{color:#d99a72!important;}}
     @media(prefers-color-scheme:dark){html[data-theme="system"]{--cream:#191c18;--ink:#eeeae1;--muted:#aaa99e;--line:#343a32;--panel:#242922;--sage:#91a77e;--sage-dark:#a8bd96;--sage-pale:#2a3428;}html[data-theme="system"] body,html[data-theme="system"] #app,html[data-theme="system"] #header,html[data-theme="system"] #tag-row,html[data-theme="system"] #sort-row{background:var(--cream)!important;color:var(--ink)!important;}html[data-theme="system"] #bottom-nav{background:rgba(29,33,28,.97);border-color:var(--line);}html[data-theme="system"] .recipe-card,html[data-theme="system"] .g-item,html[data-theme="system"] .sheet,html[data-theme="system"] .backup-section{background:var(--panel)!important;border-color:var(--line)!important;}html[data-theme="system"] .recipe-name,html[data-theme="system"] .settings-row,html[data-theme="system"] .sheet-title{color:var(--ink)!important;}}
     @media(max-width:380px){#header-title{font-size:28px}.recipe-thumb,.recipe-thumb img{width:98px}.recipe-name{font-size:16px}.nav-item{font-size:9px}}
 
@@ -581,7 +581,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.7";
+const APP_VERSION = "2026.1.8";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
