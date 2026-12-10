@@ -584,7 +584,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.9";
+const APP_VERSION = "2026.1.10";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
@@ -1190,6 +1190,27 @@ function updateStepsPreview() {
   box.style.display="block";
   content.innerHTML=lines.map((l,i)=>`<div class="preview-row"><span class="preview-bullet">${i+1}.</span><span class="preview-text">${l}</span></div>`).join("");
 }
+function cleanPastedRecipeText(value) {
+  return String(value || "")
+    .replace(/\r\n?/g,"\n")
+    .replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g," ")
+    .split("\n")
+    .map(line => line.replace(/[\t ]+/g," ").trim().replace(/^(?:(?:[•●▪◦‣∙*])\s+|(?:[-–—])\s+|\d+[.)]\s+)/,""))
+    .join("\n")
+    .replace(/\n[ \t]*\n(?:[ \t]*\n)+/g,"\n\n")
+    .trim();
+}
+["f-ingredients","f-steps"].forEach(fieldId => {
+  const field=document.getElementById(fieldId);
+  field.addEventListener("paste",function(e){
+    const pasted=e.clipboardData && e.clipboardData.getData("text/plain");
+    if(pasted===undefined || pasted===null || pasted==="") return;
+    e.preventDefault();
+    const cleaned=cleanPastedRecipeText(pasted);
+    this.setRangeText(cleaned,this.selectionStart,this.selectionEnd,"end");
+    this.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+});
 document.getElementById("f-ingredients").addEventListener("input",function(){ autoResize(this); updateIngPreview(); });
 document.getElementById("f-steps").addEventListener("input",function(){ autoResize(this); updateStepsPreview(); });
 document.getElementById("f-comment").addEventListener("input",function(){ autoResize(this); });
