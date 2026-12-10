@@ -581,7 +581,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.5";
+const APP_VERSION = "2026.1.6";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
@@ -1330,31 +1330,90 @@ document.getElementById("export-btn").onclick=async()=>{
   } finally { btn.disabled=false; }
 };
 document.getElementById("import-btn").onclick=()=>document.getElementById("import-file").click();
+function normalizeRecipeText(value) {
+  return String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g," ").trim();
+}
+function recipeDuplicateKey(recipe) {
+  const cleanLines = value => (Array.isArray(value)?value:[]).map(normalizeRecipeText).filter(Boolean);
+  const tags = cleanLines(recipe.tags || (recipe.folder?[recipe.folder]:[])).sort();
+  return JSON.stringify({
+    title:normalizeRecipeText(recipe.title),
+    ingredients:cleanLines(recipe.ingredients),
+    steps:cleanLines(recipe.steps),
+    comment:normalizeRecipeText(recipe.comment),
+    tags
+  });
+}
 document.getElementById("import-file").onchange=async function(){
   const file=this.files[0]; if(!file) return;
   const msg=document.getElementById("import-msg");
   const reader=new FileReader();
   reader.onload=async e=>{
+    const writtenPhotoIds=[];
     try {
       const data=JSON.parse(e.target.result);
       if(!data.recipes||!Array.isArray(data.recipes)) throw new Error("This is not a valid My Recipes backup.");
       const photos=data.photos && typeof data.photos==="object" ? data.photos : {};
-      for(const [id,photo] of Object.entries(photos)) {
+      for(const photo of Object.values(photos)) {
         if(typeof photo!=="string" || !photo.startsWith("data:image/")) throw new Error("The backup contains an invalid photo.");
       }
-      const recipes=data.recipes.map(r=>{ const copy={...r}; if(!copy.tags) copy.tags=copy.folder?[copy.folder]:[]; delete copy.folder; delete copy.photo; return copy; });
-      await dbReplaceAllPhotos(photos);
-      state.recipes=recipes;
-      if(Array.isArray(data.grocery)) state.grocery=data.grocery;
-      if(Array.isArray(data.groceryCats)) state.groceryCats=data.groceryCats;
-      if(data.ingredientCategoryMemory && typeof data.ingredientCategoryMemory==="object") state.ingredientCategoryMemory=data.ingredientCategoryMemory;
-      photoCache={...photos};
+      const existingKeys=new Set(state.recipes.map(recipeDuplicateKey));
+      let added=0, duplicates=0, photosRestored=0;
+      const mergedRecipes=[...state.recipes];
+      for(const source of data.recipes) {
+        const recipe={...source};
+        if(!recipe.tags) recipe.tags=recipe.folder?[recipe.folder]:[];
+        delete recipe.folder; delete recipe.photo;
+        const key=recipeDuplicateKey(recipe);
+        const duplicate=mergedRecipes.find(item=>recipeDuplicateKey(item)===key);
+        if(duplicate) {
+          duplicates++;
+          const oldPhoto=photos[String(source.id)];
+          if(oldPhoto && !getPhoto(duplicate.id)) {
+            await dbSavePhoto(duplicate.id,oldPhoto);
+            writtenPhotoIds.push(String(duplicate.id));
+            photoCache[String(duplicate.id)]=oldPhoto;
+            photosRestored++;
+          }
+          continue;
+        }
+        const originalId=source.id;
+        recipe.id=state.nextId++;
+        mergedRecipes.push(recipe);
+        const photo=photos[String(originalId)];
+        if(photo) {
+          await dbSavePhoto(recipe.id,photo);
+          writtenPhotoIds.push(String(recipe.id));
+          photoCache[String(recipe.id)]=photo;
+          photosRestored++;
+        }
+        added++;
+      }
+      state.recipes=mergedRecipes;
+      if(Array.isArray(data.grocery)) {
+        const groceryKeys=new Set(state.grocery.map(item=>normalizeRecipeText(item.name)+"|"+normalizeRecipeText(item.category)));
+        data.grocery.forEach(item=>{
+          const key=normalizeRecipeText(item.name)+"|"+normalizeRecipeText(item.category);
+          if(!groceryKeys.has(key)){state.grocery.push({...item,id:Date.now()+Math.random()});groceryKeys.add(key);}
+        });
+      }
+      if(Array.isArray(data.groceryCats)) {
+        const known=new Set(state.groceryCats.map(normalizeRecipeText));
+        data.groceryCats.forEach(cat=>{if(!known.has(normalizeRecipeText(cat))){state.groceryCats.push(cat);known.add(normalizeRecipeText(cat));}});
+      }
+      if(data.ingredientCategoryMemory && typeof data.ingredientCategoryMemory==="object") {
+        state.ingredientCategoryMemory={...data.ingredientCategoryMemory,...state.ingredientCategoryMemory};
+      }
       saveState(); renderTagRow(); renderList(); renderGrocery();
       msg.className="ok"; msg.style.display="block";
-      msg.textContent=`✓ Restored ${data.recipes.length} recipes and ${Object.keys(photos).length} photos.`;
+      msg.textContent=`✓ Added ${added} new recipes; skipped ${duplicates} duplicates. Restored ${photosRestored} photos. Existing recipes were kept.`;
     } catch(err) {
+      for(const id of writtenPhotoIds) {
+        try { await dbDeletePhoto(id); } catch(_) {}
+        delete photoCache[id];
+      }
       msg.className="err"; msg.style.display="block";
-      msg.textContent=err.message || "Could not restore this backup.";
+      msg.textContent=err.message || "Could not merge this backup. Existing recipes were kept.";
     }
   };
   reader.onerror=()=>{msg.className="err";msg.style.display="block";msg.textContent="Could not read this backup file.";};
