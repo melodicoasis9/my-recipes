@@ -584,7 +584,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.11";
+const APP_VERSION = "2026.1.12";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
@@ -1195,17 +1195,32 @@ function cleanPastedRecipeText(value) {
     .replace(/\r\n?/g,"\n")
     .replace(/[\u00a0\u200b\u200c\u200d\ufeff]/g," ")
     .split("\n")
-    .map(line => line.replace(/[\t ]+/g," ").trim().replace(/^(?:(?:[•●▪◦‣∙*])\s+|(?:[-–—])\s+|\d+[.)]\s+)/,""))
-    .join("\n")
-    .replace(/\n[ \t]*\n(?:[ \t]*\n)+/g,"\n\n")
-    .trim();
+    .map(line => {
+      let cleaned=line.replace(/[\t ]+/g," ").trim();
+      // Remove repeated list markers, e.g. "1. • 2 cups flour".
+      while (/^(?:[•●▪◦‣∙*]|[-–—]|\d+[.)])\s*/.test(cleaned)) {
+        cleaned=cleaned.replace(/^(?:[•●▪◦‣∙*]|[-–—]|\d+[.)])\s*/,"").trim();
+      }
+      return cleaned;
+    })
+    .filter(Boolean)
+    .join("\n");
 }
 ["f-ingredients","f-steps"].forEach(fieldId => {
   const field=document.getElementById(fieldId);
+  const cleanField=()=>{
+    const cleaned=cleanPastedRecipeText(field.value);
+    if(field.value!==cleaned) {
+      field.value=cleaned;
+      field.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+  };
+  // Android may paste through its native context menu without a usable clipboard event.
+  // Clean again when the user leaves the field, regardless of how the paste was handled.
+  field.addEventListener("blur",cleanField);
   field.addEventListener("input",function(e){
     if(e.inputType!=="insertFromPaste") return;
-    const cleaned=cleanPastedRecipeText(this.value);
-    if(this.value!==cleaned){ this.value=cleaned; this.dispatchEvent(new Event("input",{bubbles:true})); }
+    cleanField();
   });
   field.addEventListener("paste",function(e){
     const pasted=e.clipboardData && e.clipboardData.getData("text/plain");
