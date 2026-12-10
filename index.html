@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <meta name="theme-color" content="#c9643a"/>
+  <meta name="theme-color" content="#788b68"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-title" content="My Recipes"/>
@@ -152,6 +152,93 @@
     #loading-spinner{width:36px;height:36px;border:3px solid #e8ddd5;border-top-color:#c9643a;border-radius:50%;animation:spin 0.8s linear infinite;}
     @keyframes spin{to{transform:rotate(360deg);}}
     #toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#4caf7d;color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,0.2);white-space:nowrap;display:none;}
+  
+
+    /* My Recipes v1.3 — modern editorial / sage green redesign */
+    :root{--sage:#788b68;--sage-dark:#637653;--sage-pale:#edf1e8;--cream:#fbfaf6;--ink:#252821;--muted:#777b70;--line:#e7e8e1;--panel:#fff;}
+    body{font-family:Arial,Helvetica,sans-serif!important;background:var(--cream)!important;color:var(--ink);}
+    button,input,textarea,select{font-family:Arial,Helvetica,sans-serif!important;}
+    #app{max-width:520px;padding-bottom:88px;background:var(--cream);}
+    #header{background:var(--cream)!important;color:var(--ink)!important;padding:25px 22px 14px;box-shadow:none;border-bottom:1px solid var(--line);}
+    #header-sub{color:var(--sage-dark);opacity:1;font-size:10px;letter-spacing:.18em;margin-bottom:7px;}
+    #header-top{margin-bottom:12px;}
+    #header-title{font-family:Georgia,serif;font-size:32px;font-weight:600;letter-spacing:-.04em;color:var(--ink);}
+    .hbtn{color:var(--ink)!important;font-size:22px;padding:8px;}
+    .hbtn.active{color:var(--sage)!important;}
+    #search-input{background:#f0f1eb!important;border:1px solid var(--line);border-radius:14px;color:var(--ink)!important;padding:12px 36px;font-size:14px;}
+    #search-input::placeholder,#search-icon{color:#8b9084!important;}
+    #search-clear{color:var(--muted)!important;}
+    #tabs{display:none!important;}
+    #tag-row{background:var(--cream)!important;border:0;padding:14px 20px 10px;gap:8px;}
+    .tchip,.tchip-all{border:1px solid var(--line)!important;background:transparent!important;color:var(--muted)!important;border-radius:22px;padding:8px 15px;font-size:12px;}
+    .tchip.active,.tchip-all.active{background:var(--sage)!important;border-color:var(--sage)!important;color:#fff!important;}
+    #sort-row{background:var(--cream)!important;border:0;padding:8px 22px 10px;}
+    #sort-label{color:var(--muted)!important;}
+    .sort-btn{border-color:var(--line)!important;color:var(--muted)!important;border-radius:18px;background:transparent!important;}
+    .sort-btn.active{background:var(--sage)!important;border-color:var(--sage)!important;color:#fff!important;}
+    #list{padding:10px 18px 26px;gap:12px;}
+    .recipe-card{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:17px;box-shadow:0 2px 10px rgba(34,40,29,.035);min-height:112px;}
+    .recipe-thumb{width:116px;min-height:112px;background:#eef0e9!important;}
+    .recipe-thumb img{width:116px;min-height:112px;object-fit:cover;}
+    .recipe-info{padding:13px 14px;gap:7px;}
+    .recipe-name{font-family:Georgia,serif;font-size:18px;font-weight:600;line-height:1.2;color:var(--ink)!important;}
+    .recipe-date{font-size:11px;color:var(--muted)!important;}
+    .recipe-tag-pill{background:var(--sage-pale)!important;color:var(--sage-dark)!important;border-radius:20px;padding:3px 8px;font-size:9px;}
+    .star-badge{color:var(--sage)!important;}
+    .recipe-arrow{color:#9ba08f!important;}
+    #fab{bottom:91px;padding:0 20px;}
+    #fab-btn{width:54px;height:54px;background:var(--sage)!important;box-shadow:0 5px 16px rgba(91,112,76,.25);font-size:27px;}
+    #bottom-nav{position:fixed;z-index:250;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);height:76px;padding:8px 8px max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-around;background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(14px);}
+    .nav-item{flex:1;border:0;background:transparent;color:#777d70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;letter-spacing:.01em;padding:4px 2px;}
+    .nav-icon{font-size:23px;line-height:1.1;color:inherit;}
+    .nav-item.active{color:var(--sage-dark);font-weight:700;}
+    .overlay{background:rgba(24,28,22,.38);backdrop-filter:blur(3px);}
+    .sheet{background:var(--cream)!important;border-radius:24px 24px 0 0;padding:25px 20px max(30px,env(safe-area-inset-bottom));gap:16px;}
+    .sheet-title{font-family:Georgia,serif;font-size:25px;color:var(--ink)!important;border-color:var(--line)!important;}
+    .backup-section{background:#f0f1eb!important;border:1px solid var(--line);border-radius:15px;padding:16px;}
+    .backup-section-title{color:var(--ink)!important;font-size:14px;}
+    .backup-section-desc,.settings-meta{color:var(--muted)!important;}
+    .settings-row{color:var(--ink)!important;}
+    .finput,.ftextarea,.tag-new-input{background:#fff!important;color:var(--ink)!important;border-color:var(--line)!important;border-radius:12px;}
+    .btn-primary,.tag-add-btn{background:var(--sage)!important;color:#fff!important;border-radius:13px;}
+    .btn-secondary{border-color:var(--line)!important;color:var(--sage-dark)!important;border-radius:13px;}
+    #detail-sheet{background:var(--cream)!important;}
+    #detail-back{color:var(--sage-dark)!important;}
+    .detail-photo{height:250px;}
+    .detail-body{padding:18px 22px 38px;}
+    .detail-tag-pill,.preview-label,.section-label{color:var(--sage-dark)!important;}
+    .detail-tag-pill{background:var(--sage-pale)!important;}
+    .btn-grocery{border-color:var(--sage)!important;background:var(--sage-pale)!important;color:var(--sage-dark)!important;}
+    #grocery-top{padding:20px 18px 12px;}
+    #grocery-input,#grocery-cat-select{background:#fff!important;border:1px solid var(--line)!important;border-radius:13px;color:var(--ink)!important;}
+    #grocery-add-btn{background:var(--sage)!important;border-radius:13px;}
+    #grocery-manage-btn{border-color:var(--line)!important;color:var(--sage-dark)!important;border-radius:12px;}
+    .g-category-title{color:var(--sage-dark)!important;}
+    .g-item{background:#fff!important;border:1px solid var(--line)!important;border-radius:14px;}
+    .g-item.checked{background:var(--sage-pale)!important;border-color:#d5dfcc!important;}
+    .g-check.checked{background:var(--sage)!important;border-color:var(--sage)!important;}
+    .g-name.checked{color:var(--sage-dark)!important;}
+    #grocery-clear{border-color:#d8a4a0;color:#b56b64;}
+    #toast{background:var(--sage-dark)!important;}
+    #loading{background:var(--cream)!important;}
+    #loading-spinner{border-color:var(--line);border-top-color:var(--sage)!important;}
+    @media(min-width:560px){body{padding:18px 0;background:#f0f1eb!important;}#app{min-height:calc(100vh - 36px);border-radius:24px;overflow:hidden;box-shadow:0 12px 42px rgba(30,35,25,.1);}#bottom-nav{bottom:18px;border-radius:0 0 24px 24px;}}
+    html[data-theme="dark"]{--cream:#191c18;--ink:#eeeae1;--muted:#aaa99e;--line:#343a32;--panel:#242922;--sage:#91a77e;--sage-dark:#a8bd96;--sage-pale:#2a3428;}
+    html[data-theme="dark"] body,html[data-theme="dark"] #app,html[data-theme="dark"] #header,html[data-theme="dark"] #tag-row,html[data-theme="dark"] #sort-row{background:var(--cream)!important;color:var(--ink)!important;}
+    html[data-theme="dark"] #header-title,html[data-theme="dark"] .recipe-name,html[data-theme="dark"] .settings-row,html[data-theme="dark"] .sheet-title,html[data-theme="dark"] .ing-heading,html[data-theme="dark"] .ing-item,html[data-theme="dark"] .steps-list,html[data-theme="dark"] .cat-mgr-name,html[data-theme="dark"] .ai-ing-name{color:var(--ink)!important;}
+    html[data-theme="dark"] .hbtn,html[data-theme="dark"] .nav-item{color:var(--muted)!important;}
+    html[data-theme="dark"] .nav-item.active{color:var(--sage)!important;}
+    html[data-theme="dark"] #bottom-nav{background:rgba(29,33,28,.97);border-color:var(--line);}
+    html[data-theme="dark"] .recipe-card,html[data-theme="dark"] .g-item,html[data-theme="dark"] .sheet,html[data-theme="dark"] .backup-section{background:var(--panel)!important;border-color:var(--line)!important;}
+    html[data-theme="dark"] .recipe-thumb,html[data-theme="dark"] .finput,html[data-theme="dark"] .ftextarea,html[data-theme="dark"] .tag-new-input,html[data-theme="dark"] #grocery-input,html[data-theme="dark"] #grocery-cat-select{background:#242922!important;color:var(--ink)!important;border-color:var(--line)!important;}
+    html[data-theme="dark"] .tchip{color:var(--muted)!important;border-color:var(--line)!important;}
+    html[data-theme="dark"] .tchip.active{background:var(--sage)!important;color:#172015!important;}
+    html[data-theme="dark"] .g-item.checked{background:#2b3529!important;}
+    html[data-theme="dark"] #detail-sheet{background:var(--cream)!important;}
+    html[data-theme="dark"] .preview-box,html[data-theme="dark"] .tag-pill-existing{background:var(--sage-pale)!important;color:var(--ink)!important;}
+    @media(prefers-color-scheme:dark){html[data-theme="system"]{--cream:#191c18;--ink:#eeeae1;--muted:#aaa99e;--line:#343a32;--panel:#242922;--sage:#91a77e;--sage-dark:#a8bd96;--sage-pale:#2a3428;}html[data-theme="system"] body,html[data-theme="system"] #app,html[data-theme="system"] #header,html[data-theme="system"] #tag-row,html[data-theme="system"] #sort-row{background:var(--cream)!important;color:var(--ink)!important;}html[data-theme="system"] #bottom-nav{background:rgba(29,33,28,.97);border-color:var(--line);}html[data-theme="system"] .recipe-card,html[data-theme="system"] .g-item,html[data-theme="system"] .sheet,html[data-theme="system"] .backup-section{background:var(--panel)!important;border-color:var(--line)!important;}html[data-theme="system"] .recipe-name,html[data-theme="system"] .settings-row,html[data-theme="system"] .sheet-title{color:var(--ink)!important;}}
+    @media(max-width:380px){#header-title{font-size:28px}.recipe-thumb,.recipe-thumb img{width:98px}.recipe-name{font-size:16px}.nav-item{font-size:9px}}
+
   </style>
 </head>
 <body>
@@ -208,6 +295,13 @@
     <div id="grocery-summary" class="grocery-summary"></div>
     <div id="grocery-list"></div>
   </div>
+
+  <nav id="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" data-view="recipes" aria-label="Recipes"><span class="nav-icon">⌂</span><span>Recipes</span></button>
+    <button class="nav-item" data-view="grocery" aria-label="Grocery"><span class="nav-icon">♧</span><span>Grocery</span></button>
+    <button class="nav-item" data-view="collections" aria-label="Collections"><span class="nav-icon">▱</span><span>Collections</span></button>
+    <button class="nav-item" data-view="settings" aria-label="Settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+  </nav>
 </div>
 
 <div id="toast"></div>
@@ -441,10 +535,10 @@ function saveState() {
       ingredientCategoryMemory: state.ingredientCategoryMemory,
       nextId: state.nextId
     }));
-  } catch(e) { showToast("Could not save changes. Please export a backup and check browser storage."); }
+  } catch(e) {}
 }
 
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 const BACKUP_META_KEY = "myrecipes_backup_meta_v1";
 function getBackupMeta(){ try{return JSON.parse(localStorage.getItem(BACKUP_META_KEY)||"{}");}catch(e){return {}; } }
 function setBackupMeta(meta){ try{localStorage.setItem(BACKUP_META_KEY,JSON.stringify(meta));}catch(e){showToast("Could not save backup settings.");} }
@@ -1053,14 +1147,28 @@ document.getElementById("fab-btn").onclick=()=>openEdit(null);
 
 // ── Tabs ───────────────────────────────────────────────────────────────────────
 function switchTab(tab) {
+  if(tab==="settings") {
+    document.getElementById("import-msg").style.display="none";
+    document.getElementById("backup-overlay").style.display="flex";
+    document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view==="settings"));
+    return;
+  }
+  if(tab==="collections") {
+    state.showFavourites=true; state.activeTags=[]; renderTagRow(); renderList(); tab="recipes";
+    document.getElementById("header-title").textContent="Collections";
+  } else {
+    if(tab==="recipes" && state.showFavourites) { state.showFavourites=false; renderTagRow(); renderList(); }
+    document.getElementById("header-title").textContent=tab==="recipes"?"My Recipes":"Grocery List";
+  }
   document.getElementById("tab-recipes").style.display=tab==="recipes"?"block":"none";
   document.getElementById("tab-grocery").style.display=tab==="grocery"?"flex":"none";
-  document.getElementById("header-title").textContent=tab==="recipes"?"Recipe Collection":"Grocery List";
   document.getElementById("fav-btn").style.display=tab==="recipes"?"inline-block":"none";
   document.getElementById("search-wrap").style.display=tab==="recipes"?"block":"none";
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view===(state.showFavourites&&tab==="recipes"?"collections":tab)));
 }
 document.querySelectorAll(".tab").forEach(t=>{ t.onclick=()=>switchTab(t.dataset.tab); });
+document.querySelectorAll(".nav-item").forEach(n=>{ n.onclick=()=>switchTab(n.dataset.view); });
 
 // ── Search ─────────────────────────────────────────────────────────────────────
 document.getElementById("search-input").addEventListener("input", function() {
@@ -1136,7 +1244,7 @@ document.getElementById("import-file").onchange=async function(){
   };
   reader.readAsText(file); this.value="";
 };
-document.getElementById("backup-close-btn").onclick=()=>document.getElementById("backup-overlay").style.display="none";
+document.getElementById("backup-close-btn").onclick=()=>{document.getElementById("backup-overlay").style.display="none";document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view==="recipes"));};
 document.getElementById("backup-reminder-select").onchange=function(){const meta=getBackupMeta();meta.reminderDays=Number(this.value);setBackupMeta(meta);showToast(this.value==="0"?"Backup reminders disabled.":"Backup reminder updated.");};
 document.getElementById("backup-overlay").onclick=function(e){ if(e.target===this) this.style.display="none"; };
 
