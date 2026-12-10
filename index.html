@@ -8,7 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-title" content="My Recipes"/>
   <link rel="manifest" href="/my-recipes/manifest.json"/>
-  <link rel="icon" href="/my-recipes/icons/icon-192.png"/>
+  <link rel="icon" type="image/svg+xml" href="/my-recipes/icons/recipe-book-icon.svg"/>
+  <link rel="apple-touch-icon" href="/my-recipes/icons/icon-192.png"/>
   <title>My Recipes</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;}
@@ -599,7 +600,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.15";
+const APP_VERSION = "2026.1.16";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
