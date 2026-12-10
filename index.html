@@ -481,6 +481,7 @@ function dbGetAllPhotos() {
   return new Promise((resolve, reject) => {
     if (!db) { reject(new Error("Photo storage is not ready. Please reload the app before creating a backup.")); return; }
     const result = {};
+    let cursorDone = false;
     let tx;
     try {
       tx = db.transaction(DB_STORE, "readonly");
@@ -488,10 +489,15 @@ function dbGetAllPhotos() {
       req.onsuccess = e => {
         const cursor = e.target.result;
         if (cursor) { result[cursor.key] = cursor.value; cursor.continue(); }
-        else resolve(result);
+        else cursorDone = true;
       };
       req.onerror = () => reject(req.error || new Error("Could not read all recipe photos."));
+      tx.oncomplete = () => {
+        if (cursorDone) resolve(result);
+        else reject(new Error("The photo backup was incomplete. Please try again."));
+      };
       tx.onerror = () => reject(tx.error || new Error("Could not read the photo library."));
+      tx.onabort = () => reject(tx.error || new Error("Reading the photo library was cancelled."));
     } catch (err) { reject(err); }
   });
 }
@@ -575,7 +581,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.4";
+const APP_VERSION = "2026.1.5";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
@@ -1192,6 +1198,8 @@ function renderPhotoArea() {
 }
 document.getElementById("photo-file").onchange=async function(){
   const file=this.files[0]; if(!file) return;
+  const saveBtn=document.getElementById("save-btn");
+  saveBtn.disabled=true;
   try {
     if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
     const compressed = await compressPhoto(file);
@@ -1199,7 +1207,7 @@ document.getElementById("photo-file").onchange=async function(){
     showToast("Photo ready. Save the recipe to keep it.");
   } catch (err) {
     showToast(err.message || "Could not load this photo. Try a JPG or PNG image.");
-  } finally { this.value=""; }
+  } finally { this.value=""; saveBtn.disabled=false; }
 };
 
 document.getElementById("save-btn").onclick=async function(){
