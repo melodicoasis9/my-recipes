@@ -584,7 +584,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.10";
+const APP_VERSION = "2026.1.11";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
@@ -1202,6 +1202,11 @@ function cleanPastedRecipeText(value) {
 }
 ["f-ingredients","f-steps"].forEach(fieldId => {
   const field=document.getElementById(fieldId);
+  field.addEventListener("input",function(e){
+    if(e.inputType!=="insertFromPaste") return;
+    const cleaned=cleanPastedRecipeText(this.value);
+    if(this.value!==cleaned){ this.value=cleaned; this.dispatchEvent(new Event("input",{bubbles:true})); }
+  });
   field.addEventListener("paste",function(e){
     const pasted=e.clipboardData && e.clipboardData.getData("text/plain");
     if(pasted===undefined || pasted===null || pasted==="") return;
