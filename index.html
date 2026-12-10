@@ -242,6 +242,7 @@
     #detail-body h2{color:var(--ink)!important;}
     html[data-theme="dark"] #import-btn{border-color:var(--sage)!important;color:var(--sage)!important;background:transparent!important;}
     html[data-theme="dark"] .btn-danger{border-color:var(--sage)!important;color:var(--sage)!important;}
+    html[data-theme="dark"] .detail-actions .btn-action{border-color:var(--sage)!important;}
     html[data-theme="dark"] #detail-body h2{color:#f4f1e9!important;}
     html[data-theme="dark"] .preview-box,html[data-theme="dark"] .tag-pill-existing{background:var(--sage-pale)!important;color:var(--ink)!important;}
     @media(prefers-color-scheme:dark){html[data-theme="system"]{--cream:#191c18;--ink:#eeeae1;--muted:#aaa99e;--line:#343a32;--panel:#242922;--sage:#91a77e;--sage-dark:#a8bd96;--sage-pale:#2a3428;}html[data-theme="system"] body,html[data-theme="system"] #app,html[data-theme="system"] #header,html[data-theme="system"] #tag-row,html[data-theme="system"] #sort-row{background:var(--cream)!important;color:var(--ink)!important;}html[data-theme="system"] #bottom-nav{background:rgba(29,33,28,.97);border-color:var(--line);}html[data-theme="system"] .recipe-card,html[data-theme="system"] .g-item,html[data-theme="system"] .sheet,html[data-theme="system"] .backup-section{background:var(--panel)!important;border-color:var(--line)!important;}html[data-theme="system"] .recipe-name,html[data-theme="system"] .settings-row,html[data-theme="system"] .sheet-title{color:var(--ink)!important;}}
@@ -547,7 +548,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.2";
+const APP_VERSION = "2026.1.3";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
