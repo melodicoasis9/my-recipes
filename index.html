@@ -242,6 +242,8 @@
     html[data-theme="dark"] .recipe-thumb,html[data-theme="dark"] .finput,html[data-theme="dark"] .ftextarea,html[data-theme="dark"] .tag-new-input,html[data-theme="dark"] #grocery-input,html[data-theme="dark"] #grocery-cat-select{background:#242922!important;color:var(--ink)!important;border-color:var(--line)!important;}
     html[data-theme="dark"] .tchip{color:var(--muted)!important;border-color:var(--line)!important;}
     html[data-theme="dark"] .tchip.active{background:var(--sage)!important;color:#172015!important;}
+    html[data-theme="dark"] .tag-manage-trigger{background:var(--sage)!important;border-color:var(--sage)!important;color:#fff!important;}
+    @media(prefers-color-scheme:dark){html[data-theme="system"] .tag-manage-trigger{background:var(--sage)!important;border-color:var(--sage)!important;color:#fff!important;}}
     html[data-theme="dark"] .g-item.checked{background:#2b3529!important;}
     html[data-theme="dark"] #detail-sheet{background:var(--cream)!important;}
     #import-btn{border:2px solid var(--sage)!important;color:var(--sage-dark)!important;background:transparent!important;}
@@ -597,7 +599,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.14";
+const APP_VERSION = "2026.1.15";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
