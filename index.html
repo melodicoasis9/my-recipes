@@ -253,10 +253,6 @@
     <div id="header-sub">My Kitchen</div>
     <div id="header-top">
       <div id="header-title">Recipe Collection</div>
-      <div id="header-btns">
-        <button class="hbtn" id="fav-btn">★</button>
-        <button class="hbtn" id="backup-btn" style="font-size:18px;">⚙</button>
-      </div>
     </div>
     <div id="search-wrap" style="margin-top:10px;">
       <span id="search-icon">🔍</span>
@@ -298,8 +294,8 @@
 
   <nav id="bottom-nav" aria-label="Main navigation">
     <button class="nav-item active" data-view="recipes" aria-label="Recipes"><span class="nav-icon">⌂</span><span>Recipes</span></button>
-    <button class="nav-item" data-view="grocery" aria-label="Grocery"><span class="nav-icon">♧</span><span>Grocery</span></button>
-    <button class="nav-item" data-view="collections" aria-label="Collections"><span class="nav-icon">▱</span><span>Collections</span></button>
+    <button class="nav-item" data-view="grocery" aria-label="Grocery"><span class="nav-icon">🛒</span><span>Grocery</span></button>
+    <button class="nav-item" data-view="collections" aria-label="Favourites"><span class="nav-icon">★</span><span>Favourites</span></button>
     <button class="nav-item" data-view="settings" aria-label="Settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
   </nav>
 </div>
@@ -1162,7 +1158,6 @@ function switchTab(tab) {
   }
   document.getElementById("tab-recipes").style.display=tab==="recipes"?"block":"none";
   document.getElementById("tab-grocery").style.display=tab==="grocery"?"flex":"none";
-  document.getElementById("fav-btn").style.display=tab==="recipes"?"inline-block":"none";
   document.getElementById("search-wrap").style.display=tab==="recipes"?"block":"none";
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view===(state.showFavourites&&tab==="recipes"?"collections":tab)));
@@ -1183,7 +1178,6 @@ document.getElementById("search-clear").onclick = () => {
   renderList();
 };
 
-document.getElementById("fav-btn").onclick=function(){ state.showFavourites=!state.showFavourites; state.activeTags=[]; this.classList.toggle("active",state.showFavourites); renderTagRow(); renderList(); };
 
 // ── Sort buttons ───────────────────────────────────────────────────────────────
 document.getElementById("sort-date-btn").onclick = function() {
@@ -1202,7 +1196,6 @@ document.getElementById("sort-name-btn").onclick = function() {
 };
 
 // ── Backup ─────────────────────────────────────────────────────────────────────
-document.getElementById("backup-btn").onclick=()=>{ document.getElementById("import-msg").style.display="none"; document.getElementById("backup-overlay").style.display="flex"; };
 document.getElementById("export-btn").onclick=async()=>{
   const photos=await dbGetAllPhotos();
   const data={
