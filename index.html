@@ -139,6 +139,11 @@
     #import-msg{font-size:13px;line-height:1.5;display:none;margin-top:4px;}
     #import-msg.ok{color:#4caf7d;}
     #import-msg.err{color:#e57373;}
+    .settings-meta{font-size:12px;color:#8a6a5a;line-height:1.6;}
+    .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#2c1810;}
+    .grocery-summary{font-size:12px;color:#8a6a5a;padding:0 16px 8px;}
+    .g-item.checked{opacity:.82;}
+    .g-item.checked .g-name{text-decoration:line-through;}
     .photo-picker{border:2px dashed #e8ddd5;border-radius:12px;padding:20px;text-align:center;color:#8a6a5a;font-size:13px;background:#f5ede4;cursor:pointer;}
     .photo-picker-icon{font-size:28px;margin-bottom:6px;}
     .photo-preview-img{width:100%;height:150px;object-fit:cover;border-radius:12px;display:block;}
@@ -200,6 +205,7 @@
         <button id="grocery-manage-btn">⚙ Categories</button>
       </div>
     </div>
+    <div id="grocery-summary" class="grocery-summary"></div>
     <div id="grocery-list"></div>
   </div>
 </div>
@@ -249,6 +255,18 @@
 
 <div class="overlay" id="backup-overlay" style="display:none;">
   <div class="sheet">
+    <h2 class="sheet-title">⚙ Settings</h2>
+    <div class="backup-section">
+      <div class="backup-section-title">Application</div>
+      <div class="settings-row"><span>App version</span><strong id="app-version">v1.2.0</strong></div>
+      <div class="settings-meta">Updated December 2026</div>
+    </div>
+    <div class="backup-section">
+      <div class="backup-section-title">🔔 Backup reminders</div>
+      <div class="backup-section-desc">A reminder appears when you open the app if you have not exported a backup recently.</div>
+      <div class="settings-row"><label for="backup-reminder-select">Reminder frequency</label><select id="backup-reminder-select" class="finput" style="width:auto;max-width:145px;padding:7px;"><option value="0">Off</option><option value="7">Weekly</option><option value="30">Monthly</option></select></div>
+      <div class="settings-meta" id="last-backup-label">Last backup: Never</div>
+    </div>
     <h2 class="sheet-title">📦 Backup & Restore</h2>
     <p style="font-size:13px;color:#8a6a5a;line-height:1.6;">Export saves all your recipes including photos. Import restores from a backup.</p>
     <div class="backup-section">
@@ -423,9 +441,28 @@ function saveState() {
       ingredientCategoryMemory: state.ingredientCategoryMemory,
       nextId: state.nextId
     }));
-  } catch(e) {}
+  } catch(e) { showToast("Could not save changes. Please export a backup and check browser storage."); }
 }
 
+const APP_VERSION = "1.2.0";
+const BACKUP_META_KEY = "myrecipes_backup_meta_v1";
+function getBackupMeta(){ try{return JSON.parse(localStorage.getItem(BACKUP_META_KEY)||"{}");}catch(e){return {}; } }
+function setBackupMeta(meta){ try{localStorage.setItem(BACKUP_META_KEY,JSON.stringify(meta));}catch(e){showToast("Could not save backup settings.");} }
+function updateBackupMetaUI(){
+  const meta=getBackupMeta();
+  const label=document.getElementById("last-backup-label");
+  const select=document.getElementById("backup-reminder-select");
+  if(label) label.textContent="Last backup: "+(meta.lastBackup?new Date(meta.lastBackup).toLocaleString():"Never");
+  if(select) select.value=String(meta.reminderDays===undefined?7:meta.reminderDays);
+}
+function checkBackupReminder(){
+  const meta=getBackupMeta(); const days=meta.reminderDays===undefined?7:Number(meta.reminderDays);
+  if(!days) return;
+  const last=meta.lastBackup?new Date(meta.lastBackup).getTime():0;
+  if(!last || Date.now()-last>=days*86400000){
+    setTimeout(()=>showToast("Reminder: create a backup in Settings."),1200);
+  }
+}
 function getCats() { return state.groceryCats; }
 
 // ── Photo helpers ──────────────────────────────────────────────────────────────
@@ -563,6 +600,9 @@ function renderGrocery() {
   const list = document.getElementById("grocery-list");
   list.innerHTML = "";
   const count = state.grocery.length;
+  const doneCount=state.grocery.filter(g=>g.checked).length;
+  const summary=document.getElementById("grocery-summary");
+  if(summary) summary.textContent=count?`${count-doneCount} remaining · ${doneCount} completed`:"";
   document.getElementById("grocery-tab-btn").textContent = "🛒 Groceries";
   renderCatSelect();
   if (state.grocery.length === 0) {
@@ -606,7 +646,16 @@ function renderGrocery() {
       editBtn.title = "Edit item";
       editBtn.onclick = () => openEditGrocery(item.id);
       const remove = el("button","g-remove","×");
-      remove.onclick = () => { state.grocery=state.grocery.filter(g=>g.id!==item.id); saveState(); renderGrocery(); };
+      remove.onclick = () => {
+        const index=state.grocery.findIndex(g=>g.id===item.id);
+        if(index<0) return;
+        const removed=state.grocery.splice(index,1)[0]; saveState(); renderGrocery();
+        const t=document.getElementById("toast");
+        t.textContent="Item removed · Undo"; t.style.display="block";
+        t.style.cursor="pointer";
+        t.onclick=()=>{state.grocery.splice(Math.min(index,state.grocery.length),0,removed);saveState();renderGrocery();t.style.display="none";t.onclick=null;};
+        setTimeout(()=>{t.style.display="none";t.onclick=null;t.style.cursor="";},5000);
+      };
       row.append(check, name, editBtn, remove);
       block.appendChild(row);
     });
@@ -615,7 +664,7 @@ function renderGrocery() {
   if (!hasItems) { list.innerHTML=`<div class="empty"><div class="empty-icon">🛒</div><p style="font-size:16px;">Your grocery list is empty.</p></div>`; return; }
   const clearBtn = el("button","","🗑 Clear all items");
   clearBtn.id = "grocery-clear";
-  clearBtn.onclick = () => { state.grocery=[]; saveState(); renderGrocery(); };
+  clearBtn.onclick = () => { if(!confirm("Clear the entire grocery list? This cannot be undone.")) return; state.grocery=[]; saveState(); renderGrocery(); };
   list.appendChild(clearBtn);
 }
 
@@ -1049,7 +1098,8 @@ document.getElementById("backup-btn").onclick=()=>{ document.getElementById("imp
 document.getElementById("export-btn").onclick=async()=>{
   const photos=await dbGetAllPhotos();
   const data={
-    version:3,
+    version:4,
+    appVersion:APP_VERSION,
     exportedAt:new Date().toISOString(),
     recipes:state.recipes,
     grocery:state.grocery,
@@ -1060,6 +1110,7 @@ document.getElementById("export-btn").onclick=async()=>{
   const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
   const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url;
   a.download=`my-recipes-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url);
+  const meta=getBackupMeta(); meta.lastBackup=new Date().toISOString(); setBackupMeta(meta); updateBackupMetaUI(); showToast("Backup created successfully.");
 };
 document.getElementById("import-btn").onclick=()=>document.getElementById("import-file").click();
 document.getElementById("import-file").onchange=async function(){
@@ -1086,6 +1137,7 @@ document.getElementById("import-file").onchange=async function(){
   reader.readAsText(file); this.value="";
 };
 document.getElementById("backup-close-btn").onclick=()=>document.getElementById("backup-overlay").style.display="none";
+document.getElementById("backup-reminder-select").onchange=function(){const meta=getBackupMeta();meta.reminderDays=Number(this.value);setBackupMeta(meta);showToast(this.value==="0"?"Backup reminders disabled.":"Backup reminder updated.");};
 document.getElementById("backup-overlay").onclick=function(e){ if(e.target===this) this.style.display="none"; };
 
 // ── Init: open DB, load photos into cache, then show app ───────────────────────
@@ -1095,6 +1147,9 @@ async function init() {
   renderTagRow(); renderList(); renderGrocery(); switchTab("recipes");
   document.getElementById("loading").style.display="none";
   document.getElementById("app").style.display="block";
+  document.getElementById("app-version").textContent="v"+APP_VERSION;
+  updateBackupMetaUI();
+  checkBackupReminder();
 }
 
 init();
