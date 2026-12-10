@@ -218,8 +218,9 @@
     .g-item{background:#fff!important;border:1px solid var(--line)!important;border-radius:14px;}
     .g-item.checked{background:var(--sage-pale)!important;border-color:#d5dfcc!important;}
     .g-check.checked{background:var(--sage)!important;border-color:var(--sage)!important;}
+    .g-name{color:var(--ink)!important;}
     .g-name.checked{color:var(--sage-dark)!important;}
-    #grocery-clear{border-color:#d8a4a0;color:#b56b64;}
+    #grocery-clear{border:1.5px solid var(--sage)!important;color:var(--sage-dark)!important;background:transparent!important;}
     #toast{background:var(--sage-dark)!important;}
     #loading{background:var(--cream)!important;}
     #loading-spinner{border-color:var(--line);border-top-color:var(--sage)!important;}
@@ -546,7 +547,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.1";
+const APP_VERSION = "2026.1.2";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
