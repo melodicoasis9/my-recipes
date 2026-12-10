@@ -353,6 +353,11 @@
       <div class="settings-meta">Updated December 2026</div>
     </div>
     <div class="backup-section">
+      <div class="backup-section-title">Appearance</div>
+      <div class="settings-row"><label for="theme-select">Theme</label><select id="theme-select" class="finput" style="width:auto;max-width:145px;padding:7px;"><option value="light">Light</option><option value="dark">Dark</option></select></div>
+      <div class="backup-section-desc">Switch between light and dark mode whenever you like.</div>
+    </div>
+    <div class="backup-section">
       <div class="backup-section-title">🔔 Backup reminders</div>
       <div class="backup-section-desc">A reminder appears when you open the app if you have not exported a backup recently.</div>
       <div class="settings-row"><label for="backup-reminder-select">Reminder frequency</label><select id="backup-reminder-select" class="finput" style="width:auto;max-width:145px;padding:7px;"><option value="0">Off</option><option value="7">Weekly</option><option value="30">Monthly</option></select></div>
@@ -536,6 +541,22 @@ function saveState() {
 }
 
 const APP_VERSION = "1.3.0";
+const THEME_KEY = "myrecipes_theme_v1";
+function applyTheme(theme){
+  const dark=theme==="dark";
+  document.documentElement.setAttribute("data-theme",dark?"dark":"light");
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.content=dark?"#191c18":"#788b68";
+  const select=document.getElementById("theme-select");
+  if(select) select.value=dark?"dark":"light";
+}
+function setTheme(theme){
+  const value=theme==="dark"?"dark":"light";
+  try{localStorage.setItem(THEME_KEY,value);}catch(e){}
+  applyTheme(value);
+}
+applyTheme((()=>{try{return localStorage.getItem(THEME_KEY)||"light";}catch(e){return "light";}})());
+document.getElementById("theme-select").addEventListener("change",e=>setTheme(e.target.value));
 const BACKUP_META_KEY = "myrecipes_backup_meta_v1";
 function getBackupMeta(){ try{return JSON.parse(localStorage.getItem(BACKUP_META_KEY)||"{}");}catch(e){return {}; } }
 function setBackupMeta(meta){ try{localStorage.setItem(BACKUP_META_KEY,JSON.stringify(meta));}catch(e){showToast("Could not save backup settings.");} }
