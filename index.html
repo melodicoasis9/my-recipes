@@ -36,6 +36,10 @@
     #tag-row::-webkit-scrollbar{display:none;}
     .tchip{padding:5px 12px;border-radius:20px;border:1.5px solid #e8ddd5;background:#f5ede4;color:#2c1810;font-size:13px;white-space:nowrap;transition:all 0.15s;}
     .tchip.active{background:#c9643a;border-color:#c9643a;color:#fff;}
+    .tag-manage-trigger{flex-shrink:0;border:1px dashed var(--sage)!important;background:transparent!important;color:var(--sage-dark)!important;}
+    .tag-manage-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px;}
+    .tag-manage-delete{border:1px solid #c87970;border-radius:9px;background:transparent;color:#c87970;padding:6px 10px;font-size:12px;}
+    .tag-manage-empty{color:var(--muted);font-size:13px;padding:12px 0;}
     .tchip-all{background:transparent;color:#8a6a5a;}
     .tchip-all.active{background:#c9643a;border-color:#c9643a;color:#fff;}
     #sort-row{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#fff;border-bottom:1px solid #e8ddd5;}
@@ -280,6 +284,15 @@
 
   <div id="tab-recipes">
     <div id="tag-row"></div>
+<div class="overlay" id="tag-manage-overlay" style="display:none;">
+  <div class="sheet">
+    <h2 class="sheet-title">Manage Tags</h2>
+    <p class="settings-meta">Delete a tag to remove it from every recipe. Your recipes and photos will remain unchanged.</p>
+    <div id="tag-manage-list"></div>
+    <button class="btn-secondary" id="tag-manage-close">Done</button>
+  </div>
+</div>
+
     <div id="sort-row">
       <span id="sort-label" style="font-size:12px;color:#8a6a5a;text-transform:uppercase;letter-spacing:0.08em;">Sort:</span>
       <button class="sort-btn active" id="sort-date-btn">Date ↓</button>
@@ -584,7 +597,7 @@ function saveState() {
   } catch(e) {}
 }
 
-const APP_VERSION = "2026.1.12";
+const APP_VERSION = "2026.1.13";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
@@ -691,6 +704,33 @@ function allTags() {
   return [...set].sort();
 }
 
+function renderTagManager() {
+  const list=document.getElementById("tag-manage-list");
+  list.innerHTML="";
+  const tags=allTags();
+  if(!tags.length){ list.appendChild(el("div","tag-manage-empty","No tags to manage yet.")); return; }
+  tags.forEach(tag=>{
+    const item=el("div","tag-manage-item");
+    const name=el("span","",tag);
+    const remove=el("button","tag-manage-delete","Delete");
+    remove.onclick=()=>{
+      if(!confirm(`Delete “${tag}” from all recipes? This cannot be undone.`)) return;
+      state.recipes.forEach(recipe=>{ recipe.tags=(recipe.tags||[]).filter(t=>t!==tag); });
+      state.activeTags=state.activeTags.filter(t=>t!==tag);
+      saveState();
+      renderTagManager(); renderTagRow(); renderList();
+    };
+    item.append(name,remove);
+    list.appendChild(item);
+  });
+}
+function openTagManager() {
+  renderTagManager();
+  document.getElementById("tag-manage-overlay").style.display="flex";
+}
+document.getElementById("tag-manage-close").onclick=()=>{document.getElementById("tag-manage-overlay").style.display="none";};
+document.getElementById("tag-manage-overlay").onclick=function(e){if(e.target===this)this.style.display="none";};
+
 // ── Sort + Search state ────────────────────────────────────────────────────────
 let sortMode = "date-desc";
 let searchQuery = "";
@@ -715,6 +755,9 @@ function renderTagRow() {
     };
     row.appendChild(btn);
   });
+  const manageBtn=el("button","tchip tag-manage-trigger","Manage");
+  manageBtn.onclick=openTagManager;
+  row.appendChild(manageBtn);
 }
 
 // ── Recipe list ────────────────────────────────────────────────────────────────
