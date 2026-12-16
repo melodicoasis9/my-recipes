@@ -556,9 +556,12 @@ let state = {
 // Photos cached in memory after loading from IndexedDB
 let photoCache = {};
 
+let lastSavedStateRaw = null;
+
 function loadState() {
   try {
     const s = localStorage.getItem(STORAGE_KEY);
+    lastSavedStateRaw = s;
     if (s) {
       const p = JSON.parse(s);
       if (p.recipes) state.recipes = p.recipes;
@@ -591,16 +594,51 @@ function saveState() {
     const recipes = state.recipes.map(r => {
       const copy = {...r}; delete copy.photo; return copy;
     });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    const serialized = JSON.stringify({
       recipes, grocery: state.grocery,
       groceryCats: state.groceryCats,
       ingredientCategoryMemory: state.ingredientCategoryMemory,
       nextId: state.nextId
-    }));
-  } catch(e) {}
+    });
+    localStorage.setItem(STORAGE_KEY, serialized);
+    if (localStorage.getItem(STORAGE_KEY) !== serialized) {
+      throw new Error("The saved data could not be verified.");
+    }
+    lastSavedStateRaw = serialized;
+    return true;
+  } catch(e) {
+    showToast("Warning: your latest changes may not have been saved. Please keep the app open and check available device storage.");
+    console.error("My Recipes save failed:", e);
+    return false;
+  }
 }
 
-const APP_VERSION = "2026.1.16";
+// Keep multiple open copies of the app in sync. This also refreshes a suspended
+// home-screen app when it returns after a network change or browser restore.
+function refreshFromLatestStorage() {
+  try {
+    const latest = localStorage.getItem(STORAGE_KEY);
+    if (!latest || latest === lastSavedStateRaw) return;
+    loadState();
+    lastSavedStateRaw = latest;
+    renderTagRow();
+    renderList();
+    renderGrocery();
+  } catch(e) {
+    console.error("Could not refresh My Recipes from local storage:", e);
+  }
+}
+
+window.addEventListener("storage", event => {
+  if (event.key === STORAGE_KEY) refreshFromLatestStorage();
+});
+window.addEventListener("pageshow", refreshFromLatestStorage);
+window.addEventListener("focus", refreshFromLatestStorage);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshFromLatestStorage();
+});
+
+const APP_VERSION = "2026.1.17";
 const THEME_KEY = "myrecipes_theme_v1";
 function applyTheme(theme){
   const dark=theme==="dark";
